@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/hooks/precompact-reflection.ps1\"",
+            "timeout": 600,
+            "statusMessage": "反省点を ./反省点 に書き出しています…"
+          }
+        ]
+      }
+    ]
+  }
+}

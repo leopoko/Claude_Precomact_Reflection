@@ -1,0 +1,32 @@
+# When a GitHub Release is published, package the hook files into a zip
+# (laid out as .claude/... so users can extract it at their project root)
+# and attach it to that release automatically.
+name: Attach hook zip to release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build zip with .claude folder layout
+        run: |
+          mkdir -p staging/.claude/hooks
+          cp precompact-reflection.ps1 reflection-prompt.md README.md staging/.claude/hooks/
+          cp settings.json.example staging/.claude/settings.json
+          cd staging
+          zip -r "../Claude_Precomact_Reflection_${{ github.event.release.tag_name }}.zip" .claude
+
+      - name: Upload zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" \
+            "Claude_Precomact_Reflection_${{ github.event.release.tag_name }}.zip" --clobber
